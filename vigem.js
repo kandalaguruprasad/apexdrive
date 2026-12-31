@@ -7,6 +7,12 @@ const VIGEM_OK = 0x20000000;
 // Button order must match the phone app: bit0..bit5
 const BUTTONS = [0x0100 /*LB*/, 0x0200 /*RB*/, 0x1000 /*A*/, 0x2000 /*B*/, 0x4000 /*X*/, 0x8000 /*Y*/];
 
+// Named types may be made only once, however often the controller is switched on and off.
+koffi.struct('XUSB_REPORT', {
+  wButtons: 'uint16', bLeftTrigger: 'uint8', bRightTrigger: 'uint8',
+  sThumbLX: 'int16', sThumbLY: 'int16', sThumbRX: 'int16', sThumbRY: 'int16',
+});
+
 function dllPath() {
   const candidates = [
     process.resourcesPath && path.join(process.resourcesPath, 'ViGEmClient.dll'),
@@ -22,10 +28,6 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 class Gamepad {
   constructor() {
     const lib = koffi.load(dllPath());
-    const XUSB_REPORT = koffi.struct('XUSB_REPORT', {
-      wButtons: 'uint16', bLeftTrigger: 'uint8', bRightTrigger: 'uint8',
-      sThumbLX: 'int16', sThumbLY: 'int16', sThumbRX: 'int16', sThumbRY: 'int16',
-    });
     this.fn = {
       alloc: lib.func('void *vigem_alloc()'),
       connect: lib.func('uint32 vigem_connect(void *client)'),

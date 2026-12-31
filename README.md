@@ -1,87 +1,149 @@
-<p align="center"><img src="docs/icon.png" width="96" alt="ApexDrive icon"></p>
-
-<p align="center"><a href="https://github.com/kandalaguruprasad/apexdrive/actions"><img src="https://github.com/kandalaguruprasad/apexdrive/actions/workflows/build.yml/badge.svg" alt="build"></a></p>
+<p align="center"><img src="docs/app-icon.png" width="112" alt="ApexDrive icon"></p>
 
 <h1 align="center">ApexDrive</h1>
 
-<p align="center">Turn your Android phone into a steering wheel and pedals: your PC sees a virtual Xbox 360 controller.</p>
+<p align="center"><b>Turn your Android phone into a steering wheel and pedals for PC racing games.</b></p>
 
-![ApexDrive showing live steering and throttle](docs/driving.png)
+<p align="center">
+<a href="https://github.com/kandalaguruprasad/apexdrive/actions/workflows/build.yml"><img src="https://github.com/kandalaguruprasad/apexdrive/actions/workflows/build.yml/badge.svg?branch=main" alt="Build"></a>
+<a href="https://github.com/kandalaguruprasad/apexdrive/releases/latest"><img src="https://img.shields.io/github/v/release/kandalaguruprasad/apexdrive?label=download&color=2ea44f" alt="Latest release"></a>
+<img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4" alt="Windows 10 and 11">
+<img src="https://img.shields.io/badge/price-free-2ea44f" alt="Free">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+</p>
 
-![ApexDrive waiting for a phone](docs/waiting.png)
+<p align="center">
+<a href="https://github.com/kandalaguruprasad/apexdrive/releases/latest"><b>Download</b></a> · <a href="#the-phone-app">The phone app</a> · <a href="#how-it-works">How it works</a> · <a href="#security">Security</a> · <a href="#install">Install</a> · <a href="#limits">Limits</a>
+</p>
 
-<sub>Pictures are made from the real app screens with made-up example data.</sub>
+![The PC app showing live steering and throttle from the phone app](docs/pc-and-phone.png)
+
+<p align="center"><sub>The PC window is the real app with example data. The phone screen is drawn from the phone app's code. The QR code does nothing.</sub></p>
 
 ## What it does
-- Steering, throttle, brake and six buttons from the phone
-- A virtual Xbox 360 controller, or "monitor only" to just watch the input
-- QR or six-digit pairing, tray app, optional start with Windows
+
+- **Steer by tilting the phone.** Brake and throttle are under your thumbs, plus six buttons.
+- **Games see an Xbox 360 controller.** No special support in the game is needed.
+- **Pair once** with a QR code or a six-digit code.
+- **"Monitor only" mode** shows the input without creating a controller.
+- **Safe stop.** If the phone goes silent for a quarter of a second, the controller goes back to neutral.
+
+![The PC window waiting for a phone](docs/pc-window.png)
 
 ## The phone app
 
-![ApexDrive phone app showing steering, brake and throttle](docs/phone.png)
+![The phone app with steering angle, brake, throttle and buttons](docs/phone-app.png)
 
-The phone app showing live steering and throttle. These screenshots were taken while it was not connected to a PC.
+The folder `android` holds the source code of the phone app, version 0.2. There is no ready-made phone download here yet: open the folder in [Android Studio](https://developer.android.com/studio) and build it. GitHub also builds it on every change, to make sure the code is complete. It needs Android 10 or newer.
 
 ## How it works
+
 ```mermaid
 flowchart LR
-  P[Phone: tilt and touch] -- UDP 27990 --> B[PC app]
+  P[Phone: tilt and touch] -- Wi-Fi, UDP 27990 --> B[PC app]
   B --> C{Code and values valid?}
-  C -- yes --> V[ViGEmBus virtual Xbox controller] --> G[Game]
   C -- no --> X[Ignore]
-  B -- no packet for 250 ms --> N[Set controller to neutral]
+  C -- yes --> V[Virtual Xbox 360 controller]
+  V --> G[Your game]
 ```
 
-## Install
-You need the **ViGEmBus** driver for controller output. Its author has [retired it](https://github.com/nefarius/ViGEmBus); install it only if you accept that. Without it the app runs in monitor-only mode.
+### Problems it handles
 
-### Ready-to-use download
-1. Download the zip from the [latest release](https://github.com/kandalaguruprasad/apexdrive/releases/latest).
-2. Unzip it and run `ApexDrive.exe`.
-
-The app is not code-signed, so Windows may show a "Windows protected your PC" warning.
-
-### From the source code
-You need Windows 10 or 11 and [Node.js](https://nodejs.org) (LTS or newer).
-
-```
-npm ci
-npm start
-npm test     # 8 tests; the last one needs ViGEmBus installed
-npm run build
-```
-`npm run build` makes a ready-to-run folder in `dist`. If npm asks you to approve install scripts, approve `electron` and `koffi`.
-
-### Phone app
-The folder `android` holds the source of the **v0.2** phone app. It works with the same protocol. Building it needs Android Studio; I have not tested that build from this repository.
-
-## How to use
-1. Put the phone and PC on the same private Wi-Fi.
-2. Scan the QR code, or type the IP address and six-digit code.
-3. Allow firewall access on **Private networks only**.
-4. Hold the phone in landscape like a wheel and set up the controls in your game.
+| Problem | What the app does |
+|---|---|
+| Wi-Fi drops while you accelerate | Back to neutral after 250 milliseconds |
+| Messages arrive late or twice | Uses only the newest one |
+| Another phone sends at the same time | Stays with the phone that is driving |
+| Broken or impossible values | Ignores them |
+| The controller driver is missing | Says so, and keeps working in "monitor only" mode |
 
 ## Security
-- The six-digit code only filters senders. **The traffic is not encrypted**, so use a network you trust.
-- Never forward UDP 27990 to the internet.
+
+- **The connection is not encrypted.** The six-digit code only keeps out phones that don't know it, so use a network you trust.
+- Never forward UDP port 27990 to the internet.
+
+## Install
+
+**Ready-to-use download**
+
+1. Get `ApexDrive-windows-x64.zip` from the [latest release](https://github.com/kandalaguruprasad/apexdrive/releases/latest).
+2. Unzip it into a folder you want to keep.
+3. Run `ApexDrive.exe`. There is no installer. To remove the app, switch off "Start with Windows", quit it and delete the folder.
+
+The app is not code-signed, so Windows may show a "Windows protected your PC" warning. To check that your download is complete, compare it with `SHA256SUMS.txt` from the same page:
+
+```powershell
+Get-FileHash ApexDrive-windows-x64.zip
+```
+
+**Controller driver**
+
+To create the virtual controller, the PC needs the [ViGEmBus](https://github.com/nefarius/ViGEmBus) driver. Its author has retired it, so it gets no more updates. Install it only if you accept that. Without it, the app still shows the live input.
+
+## Run from source
+
+You need Windows 10 or 11 and [Node.js](https://nodejs.org) 22.12 or newer.
+
+```powershell
+git clone https://github.com/kandalaguruprasad/apexdrive.git
+cd apexdrive
+npm run setup
+npm start
+```
+
+`npm run build` makes the finished app in the `dist` folder.
+
+## Use it
+
+1. Put the phone and the PC on the same private Wi-Fi.
+2. When Windows asks about the firewall, allow **private networks only**.
+3. In the phone app, scan the QR code, or type the IP address and the six-digit code.
+4. Hold the phone sideways like a wheel, press **CENTER**, and choose the controls in your game.
+
+## Tests
+
+```powershell
+npm test
+npm run test:app
+```
+
+`npm test` runs 9 checks with real network messages. Two of them need the ViGEmBus driver; one reads the virtual controller back through Windows, the way a game does. `npm run test:app` opens the real app with a temporary folder and runs 6 checks. GitHub runs everything except the two driver checks on every change, and also starts the finished app.
 
 ## Limits
-- Windows only. Not tested with a real phone or a real game in this version.
-- No force feedback or vibration from the game.
-- Built on Electron 33, which has known security advisories. These apps load only their own local screens, but the version should be updated.
+
+- The PC app is for Windows only, the phone app for Android only.
+- The tests use a pretend phone. This version has not been tried with a real phone or a real game.
+- No vibration or force feedback from the game.
+
+## Where things are
+
+| File | What it does |
+|---|---|
+| `main.js` | Window, tray menu, settings |
+| `bridge.js` | Receives and checks the phone's messages |
+| `vigem.js` | The virtual controller |
+| `ui` | The window |
+| `android` | The phone app |
+| `test` | Tests |
 
 ## Other people's code
-- `vendor/ViGEmClient.dll`: [ViGEmClient](https://github.com/nefarius/ViGEmClient) by Benjamin Höglinger-Stelzer, MIT. Taken from the [vgamepad](https://github.com/yannbouteiller/vgamepad) 0.1.0 package by Yann Bouteiller, MIT. Both licences are in `vendor`.
-- The phone app uses [ZXing](https://github.com/zxing/zxing) (Apache 2.0) to read QR codes. It is downloaded at build time.
+
+- `vendor/ViGEmClient.dll`: [ViGEmClient](https://github.com/nefarius/ViGEmClient) by Benjamin Höglinger-Stelzer, taken from [vgamepad](https://github.com/yannbouteiller/vgamepad) 0.1.0 by Yann Bouteiller. Both MIT; the licences are in `vendor`.
+- PC app: [Electron](https://www.electronjs.org), [Koffi](https://koffi.dev) and [node-qrcode](https://github.com/soldair/node-qrcode), all MIT.
+- Phone app: [ZXing](https://github.com/zxing/zxing) reads the QR codes (Apache 2.0).
+
+ApexDrive is not related to Microsoft or Xbox.
 
 ## Built with AI
-**What I did:** I had the idea, chose what it should do and how it should look, tried it, and asked for changes.
 
-**What Claude (Anthropic's AI) did:** wrote the code for this version, the tests, this README and the pictures.
-An earlier version, with a Python PC bridge and the Android app, already existed. The PC app was rebuilt from it and keeps the same protocol.
+I am not a programmer. This project shows what I can make by directing an AI.
 
-I am not a programmer. Please read the code and the limits before you rely on it.
+- **What I did:** had the idea, chose what it should do and how it should look, tried it, and asked for changes.
+- **What Claude (Anthropic's AI) did:** wrote the code for this version, the tests, this page and the pictures.
+- An earlier version, with a PC app in Python and the Android app, already existed. The PC app was rebuilt from it and speaks the same language to the phone.
+
+Please read the code and the limits before you rely on it.
 
 ## Licence
-[MIT](LICENSE).
+
+[MIT](LICENSE). Free to use, change and share.

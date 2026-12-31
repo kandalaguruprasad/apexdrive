@@ -6,12 +6,23 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { Bridge } = require('./bridge');
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// Only one copy may run. A second one must stop here, before it opens ports or windows.
+if (!app.requestSingleInstanceLock()) { app.exit(0); return; }
+
+// The windows only ever show the app's own files: no other page may open in them.
+app.on('web-contents-created', (_e, wc) => {
+  wc.on('will-navigate', (e) => e.preventDefault());
+  wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+});
+
+// Windows only says "on" when it is asked with the same arguments the entry was made with.
+const LOGIN = { args: ['--hidden'] };
 nativeTheme.themeSource = 'dark';
 
 const ICON = path.join(__dirname, 'assets', 'apexdrive.ico');
 let win, tray, bridge, settings = {}, settingsFile, quitting = false;
 let driver = { mode: 'monitor', error: '' }; // mode actually running: 'controller' | 'monitor'
+let portError = ''; // kept apart from the driver's message, so switching modes cannot hide it
 let wasConnected = false;
 
 function loadSettings() { try { settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch { settings = {}; } }
@@ -32,8 +43,8 @@ async function buildState() {
   return {
     ips: lanIps(), ip: currentIp(), code: settings.code, pairing: pairingUrl(),
     qr: await QRCode.toDataURL(pairingUrl(), { margin: 1, width: 300, color: { dark: '#16191e', light: '#ffffff' } }),
-    wantMode: settings.mode || 'controller', mode: driver.mode, driverError: driver.error,
-    autostart: app.getLoginItemSettings().openAtLogin, version: app.getVersion(), host: os.hostname(),
+    wantMode: settings.mode || 'controller', mode: driver.mode, driverError: [portError, driver.error].filter(Boolean).join(' '),
+    autostart: app.getLoginItemSettings(LOGIN).openAtLogin, version: app.getVersion(), host: os.hostname(),
   };
 }
 async function pushState() { const s = await buildState(); if (win && !win.isDestroyed()) win.webContents.send('state', s); updateTray(s); }
@@ -52,7 +63,7 @@ function updateTray(s) {
   ]));
 }
 function showWindow() { if (!win || win.isDestroyed()) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
-function setAutostart(on) { app.setLoginItemSettings({ openAtLogin: !!on, args: ['--hidden'] }); pushState(); }
+function setAutostart(on) { app.setLoginItemSettings({ openAtLogin: !!on, ...LOGIN }); pushState(); }
 
 function createWindow() {
   win = new BrowserWindow({
@@ -92,7 +103,7 @@ async function startBridge() {
   });
   bridge.on('error', (e) => { driver.error = String(e.message || e); pushState(); });
   try { await bridge.start(); }
-  catch (e) { driver.error = e.code === 'EADDRINUSE' ? 'UDP port 27990 is already in use. Close the old ApexDrive bridge and restart this app.' : 'Could not start: ' + e.message; }
+  catch (e) { portError = e.code === 'EADDRINUSE' ? 'UDP port 27990 is already in use. Close the old ApexDrive bridge and restart this app.' : 'Could not start: ' + e.message; }
   applyMode();
 }
 

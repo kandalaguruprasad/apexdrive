@@ -1,20 +1,33 @@
 {
   "name": "apexdrive-bridge",
   "productName": "ApexDrive",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "ApexDrive PC bridge: phone steering wheel and pedals as a virtual Xbox 360 controller",
   "main": "main.js",
   "license": "MIT",
   "scripts": {
+    "setup": "npm install && node node_modules/electron/install.js",
     "start": "electron .",
     "test": "node test/bridge.test.js",
-    "build": "npx @electron/packager . \"ApexDrive\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/apexdrive.ico --extra-resource=vendor/ViGEmClient.dll --ignore=\"^/(dist|test|docs|android)\""
+    "test:app": "electron test/app.test.js",
+    "build": "electron-packager . \"ApexDrive\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/apexdrive.ico --extra-resource=vendor/ViGEmClient.dll --ignore=\"^/(dist|test|docs|android|\\.github)\""
   },
   "dependencies": {
     "koffi": "^2.9.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
-    "electron": "^33.0.0"
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kandalaguruprasad/apexdrive.git"
+  },
+  "overrides": {
+    "glob": "^15.0.20"
   }
 }

@@ -65,5 +65,9 @@ const pkt = (seq, s = 0, g = 0, b = 0, f = 0, code = CODE, magic = MAGIC) => {
       assert.strictEqual(found.wButtons & 0x1300, 0x1100, 'buttons LB + A expected, got 0x' + found.wButtons.toString(16));
     } finally { pad.close(); }
   });
+  if (!process.env.CI) await ok('the controller can be switched off and on again', () => {
+    const { Gamepad } = require('../vigem');
+    for (let i = 0; i < 3; i++) new Gamepad().close();
+  });
   console.log(fail ? `${fail} FAILED, ${pass} passed` : `ALL ${pass} PASSED`); process.exit(fail ? 1 : 0);
 })();
