@@ -17,6 +17,12 @@
 - A virtual Xbox 360 controller, or "monitor only" to just watch the input
 - QR or six-digit pairing, tray app, optional start with Windows
 
+## The phone app
+
+![ApexDrive phone app showing steering, brake and throttle](docs/phone.png)
+
+The phone app showing live steering and throttle. These screenshots were taken while it was not connected to a PC.
+
 ## How it works
 ```mermaid
 flowchart LR
