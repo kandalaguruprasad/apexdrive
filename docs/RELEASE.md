@@ -1,16 +1,11 @@
-For Windows 10 and 11, 64-bit.
+**PC** (Windows 10 and 11, 64-bit): download `ApexDrive-windows-x64.zip`, unzip it and run `ApexDrive.exe`.
 
-1. Download `ApexDrive-windows-x64.zip` below and unzip it.
-2. Run `ApexDrive.exe`.
+**Phone** (Android 10 or newer): download `ApexDrive-phone.apk` on the phone and open it. If you already have an ApexDrive phone app, remove it first, then pair again.
 
-The app is not code-signed, so Windows may show a "Windows protected your PC" warning. `SHA256SUMS.txt` holds the fingerprint of the download.
+The PC app is not code-signed and the phone app is not in the Play Store, so Windows and Android may show a warning. `SHA256SUMS.txt` holds the fingerprints of both downloads.
 
 ## What changed
-- Switching from "Monitor only" back to "Controller" works again (before: it failed until you restarted the app)
-- The "port is already in use" message stays visible
-- "Start with Windows" now shows the right tick
-- A second copy of the app now stops at once
-- Electron updated from 33 to 45, which removes known security problems
-- 7 new tests, 6 of them open the real app
+- The phone app (version 0.2) is now a ready-made download, built from the code in this repository
+- Every change is now also tested with the phone app on an Android emulator
 
-The pairing code stays the same. The download has the PC app only.
+The PC app works the same as in 0.3.1.

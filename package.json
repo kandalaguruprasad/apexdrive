@@ -1,7 +1,7 @@
 {
   "name": "apexdrive-bridge",
   "productName": "ApexDrive",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "ApexDrive PC bridge: phone steering wheel and pedals as a virtual Xbox 360 controller",
   "main": "main.js",
   "license": "MIT",

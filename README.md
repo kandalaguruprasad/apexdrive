@@ -34,7 +34,7 @@
 
 ![The phone app with steering angle, brake, throttle and buttons](docs/phone-app.png)
 
-The folder `android` holds the source code of the phone app, version 0.2. There is no ready-made phone download here yet: open the folder in [Android Studio](https://developer.android.com/studio) and build it. GitHub also builds it on every change, to make sure the code is complete. It needs Android 10 or newer.
+Get `ApexDrive-phone.apk` from the [latest release](https://github.com/kandalaguruprasad/apexdrive/releases/latest). It needs Android 10 or newer. GitHub builds it from the folder `android` in this repository. The app uses the camera only to scan the QR code, and it only talks to your PC.
 
 ## How it works
 
@@ -64,17 +64,24 @@ flowchart TD
 
 ## Install
 
-**Ready-to-use download**
+**On the PC**
 
 1. Get `ApexDrive-windows-x64.zip` from the [latest release](https://github.com/kandalaguruprasad/apexdrive/releases/latest).
 2. Unzip it into a folder you want to keep.
 3. Run `ApexDrive.exe`. There is no installer. To remove the app, switch off "Start with Windows", quit it and delete the folder.
 
-The app is not code-signed, so Windows may show a "Windows protected your PC" warning. To check that your download is complete, compare it with `SHA256SUMS.txt` from the same page:
+The app is not code-signed, so Windows may show a "Windows protected your PC" warning. To check that your download is complete, compare it with `SHA256SUMS.txt` from the same page (it also covers the phone app):
 
 ```powershell
 Get-FileHash ApexDrive-windows-x64.zip
 ```
+
+**On the phone**
+
+1. Open the [latest release](https://github.com/kandalaguruprasad/apexdrive/releases/latest) on your phone and download `ApexDrive-phone.apk`.
+2. Open the file. Android asks if your browser may install apps: allow it, and switch it off again afterwards.
+
+The phone app is not in the Play Store, so Android may show a warning. Every version is signed with a new test key. If you already have an ApexDrive phone app, remove it first, or Android will refuse the new one. After that, pair the phone again.
 
 **Controller driver**
 
@@ -91,7 +98,7 @@ npm run setup
 npm start
 ```
 
-`npm run build` makes the finished app in the `dist` folder.
+`npm run build` makes the finished app in the `dist` folder. To build the phone app yourself, open the folder `android` in [Android Studio](https://developer.android.com/studio).
 
 ## Use it
 
@@ -109,10 +116,12 @@ npm run test:app
 
 `npm test` runs 9 checks with real network messages. Two of them need the ViGEmBus driver; one reads the virtual controller back through Windows, the way a game does. `npm run test:app` opens the real app with a temporary folder and runs 6 checks. GitHub runs everything except the two driver checks on every change, and also starts the finished app.
 
+`test/phone.test.js` tries the phone app. On every change, GitHub installs it on an Android emulator, pairs it with the PC code, holds the throttle and checks that it arrives and goes back to zero.
+
 ## Limits
 
 - The PC app is for Windows only, the phone app for Android only.
-- The tests use a pretend phone. This version has not been tried with a real phone or a real game.
+- The phone app is tested on an Android emulator. Tilting, scanning the QR code and playing a real game are not covered by the tests.
 - No vibration or force feedback from the game.
 
 ## Where things are

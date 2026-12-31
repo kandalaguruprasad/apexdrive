@@ -33,24 +33,21 @@ jobs:
           if ($app.HasExited -or -not (Test-Path "$data/settings.json")) { Write-Error 'The finished app did not start.'; exit 1 }
           Stop-Process -Id $app.Id -Force
           'The finished app starts.'
-      - name: Zip and fingerprint
+      - name: Zip
         shell: pwsh
         run: |
           Compress-Archive -Path "dist/ApexDrive-win32-x64/*" -DestinationPath 'ApexDrive-windows-x64.zip'
-          $hash = (Get-FileHash 'ApexDrive-windows-x64.zip' -Algorithm SHA256).Hash.ToLower()
-          "$hash  ApexDrive-windows-x64.zip" | Out-File SHA256SUMS.txt -Encoding ascii
       - if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v7
         with:
           name: download
           path: |
             ApexDrive-windows-x64.zip
-            SHA256SUMS.txt
             docs/RELEASE.md
           retention-days: 1
   phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -60,7 +57,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
-      - run: gradle -p android assembleDebug
+      - run: gradle -p android assembleRelease
+      - run: mv android/app/build/outputs/apk/release/app-release.apk ApexDrive-phone.apk
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Start a pretend phone
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; IMAGE='system-images;android-34;default;x86_64'
+          yes | "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n phone -k "$IMAGE" -d pixel_6
+          echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo "::error::The pretend phone did not start: $(tail -c 1500 emulator.log | tr '\n' '~')"; exit 1; }
+      - name: Try the phone app on it
+        run: node test/phone.test.js ApexDrive-phone.apk
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v7
+        with:
+          name: phone
+          path: ApexDrive-phone.apk
+          retention-days: 1
   publish:
     if: startsWith(github.ref, 'refs/tags/')
     needs: [windows, phone]
@@ -71,7 +94,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: download
-      - run: gh release create "$GITHUB_REF_NAME" 'ApexDrive-windows-x64.zip' SHA256SUMS.txt --title "ApexDrive $GITHUB_REF_NAME" --notes-file docs/RELEASE.md
+      - uses: actions/download-artifact@v8
+        with:
+          name: phone
+      - run: sha256sum ApexDrive-windows-x64.zip ApexDrive-phone.apk > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" ApexDrive-windows-x64.zip ApexDrive-phone.apk SHA256SUMS.txt --title "ApexDrive $GITHUB_REF_NAME" --notes-file docs/RELEASE.md
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

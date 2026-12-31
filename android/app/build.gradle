@@ -4,6 +4,9 @@ android {
  compileSdk 35
  defaultConfig { applicationId 'com.apexdrive.controller'; minSdk 29; targetSdk 34; versionCode 2; versionName '0.2' }
  sourceSets { main { manifest.srcFile '../AndroidManifest.xml'; java.srcDirs = ['../src'] } }
+ // Each build is signed with a fresh test key: there is no store key in this repository.
+ buildTypes { release { signingConfig signingConfigs.debug } }
+ lint { checkReleaseBuilds false }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 
