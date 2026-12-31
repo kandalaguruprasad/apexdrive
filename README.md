@@ -39,7 +39,7 @@ The folder `android` holds the source code of the phone app, version 0.2. There 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   P[Phone: tilt and touch] -- Wi-Fi, UDP 27990 --> B[PC app]
   B --> C{Code and values valid?}
   C -- no --> X[Ignore]
