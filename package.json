@@ -1,0 +1,20 @@
+{
+  "name": "apexdrive-bridge",
+  "productName": "ApexDrive",
+  "version": "0.3.0",
+  "description": "ApexDrive PC bridge: phone steering wheel and pedals as a virtual Xbox 360 controller",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/bridge.test.js",
+    "build": "npx @electron/packager . \"ApexDrive\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/apexdrive.ico --extra-resource=vendor/ViGEmClient.dll --ignore=\"^/(dist|test|docs|android)\""
+  },
+  "dependencies": {
+    "koffi": "^2.9.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
