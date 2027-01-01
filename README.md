@@ -145,13 +145,13 @@ ApexDrive is not related to Microsoft or Xbox.
 
 ## Built with AI
 
-I am not a programmer. This project shows what I can make by directing an AI.
+I am a programmer, and I built this project with **Claude**, Anthropic's AI, to get from idea to finished app faster. It shows how I use AI to build and ship a complete application.
 
-- **What I did:** had the idea, chose what it should do and how it should look, tried it, and asked for changes.
-- **What Claude (Anthropic's AI) did:** wrote the code for this version, the tests, this page and the pictures.
+- **My part:** the idea, what it should do, how it should look, trying it out, and deciding what had to change.
+- **Claude's part:** writing the code for this version, the tests, this page and the pictures under my direction.
 - An earlier version, with a PC app in Python and the Android app, already existed. The PC app was rebuilt from it and speaks the same language to the phone.
 
-Please read the code and the limits before you rely on it.
+Every change is tested and built automatically on GitHub before a new version is published.
 
 ## Licence
 
